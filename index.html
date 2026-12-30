@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFind — Campus Lost &amp; Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to items</a>
+
+  <!-- Top Navigation -->
+  <header class="navbar" role="banner">
+    <div class="container navbar-inner">
+      <button type="button" class="brand" id="brandHomeBtn" aria-label="CampusFind home">
+        <span class="brand-mark" aria-hidden="true" data-icon="compass"></span>
+        <span class="brand-text">
+          <span class="brand-name">CampusFind</span>
+          <span class="brand-sub">Lost &amp; Found Hub</span>
+        </span>
+      </button>
+
+      <div class="navbar-actions">
+        <button type="button" class="btn btn-lost-soft btn-sm nav-cta" id="navReportLostBtn">
+          <span data-icon="alertCircle"></span>
+          <span>Report Lost</span>
+        </button>
+        <button type="button" class="btn btn-found btn-sm nav-cta" id="navReportFoundBtn">
+          <span data-icon="checkCircle"></span>
+          <span>Report Found</span>
+        </button>
+        <button type="button" class="icon-btn" id="dataMenuBtn" aria-label="Manage data and backups" title="Data &amp; Backup">
+          <span data-icon="database"></span>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
+          <span data-icon="moon" id="themeIconSlot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>Campus-Wide Lost &amp; Found Directory</span>
+        </div>
+        <h1 class="hero-title">Lost something on campus?<br />Let’s help it find its way back.</h1>
+        <p class="hero-subtitle">
+          Post a photo and description of what you lost or found, browse by campus building, and get automatic match suggestions.
+        </p>
+
+        <!-- Primary Search Bar -->
+        <div class="hero-search-wrap">
+          <div class="hero-search" role="search">
+            <span class="search-icon" data-icon="search" aria-hidden="true"></span>
+            <input
+              type="search"
+              id="heroSearchInput"
+              class="hero-search-input"
+              placeholder="Search items, colors, buildings, or descriptions... (Press /)"
+              aria-label="Search lost and found items"
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear-btn hidden" id="searchClearBtn" aria-label="Clear search">
+              <span data-icon="x"></span>
+            </button>
+            <button type="button" class="btn btn-primary hero-search-btn" id="heroSearchBtn">
+              Search
+            </button>
+          </div>
+          <div class="hero-quick-actions">
+            <button type="button" class="btn btn-lost" id="heroReportLostBtn">
+              <span data-icon="camera"></span>
+              <span>I Lost an Item</span>
+            </button>
+            <button type="button" class="btn btn-found" id="heroReportFoundBtn">
+              <span data-icon="plusCircle"></span>
+              <span>I Found an Item</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Stats Cards -->
+      <div class="hero-stats" aria-label="Campus lost and found summary">
+        <button type="button" class="stat-card stat-lost" data-quick-status="lost">
+          <div class="stat-top">
+            <span class="stat-label">Active Lost</span>
+            <span class="stat-icon" data-icon="search"></span>
+          </div>
+          <div class="stat-value" id="statLostCount">0</div>
+          <div class="stat-hint">Reported missing</div>
+        </button>
+        <button type="button" class="stat-card stat-found" data-quick-status="found">
+          <div class="stat-top">
+            <span class="stat-label">Active Found</span>
+            <span class="stat-icon" data-icon="packageCheck"></span>
+          </div>
+          <div class="stat-value" id="statFoundCount">0</div>
+          <div class="stat-hint">Waiting for owner</div>
+        </button>
+        <button type="button" class="stat-card stat-returned" data-quick-status="returned">
+          <div class="stat-top">
+            <span class="stat-label">Reunited</span>
+            <span class="stat-icon" data-icon="sparkles"></span>
+          </div>
+          <div class="stat-value" id="statReturnedCount">0</div>
+          <div class="stat-hint">Successfully returned</div>
+        </button>
+        <div class="stat-card stat-locations">
+          <div class="stat-top">
+            <span class="stat-label">Campus Zones</span>
+            <span class="stat-icon" data-icon="mapPin"></span>
+          </div>
+          <div class="stat-value" id="statLocationsCount">0</div>
+          <div class="stat-hint">Buildings covered</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Campus Locations Quick Strip -->
+  <section class="zones-strip" aria-label="Browse by campus location">
+    <div class="container">
+      <div class="zones-header">
+        <span class="zones-title">
+          <span data-icon="building"></span>
+          <span>Browse by Campus Area</span>
+        </span>
+        <button type="button" class="link-btn hidden" id="clearLocationChipBtn">Show all areas</button>
+      </div>
+      <div class="zones-scroll" id="campusZonesBar">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Directory -->
+  <main id="main-content" class="container directory">
+    <!-- Status Tabs & Controls Toolbar -->
+    <div class="toolbar">
+      <div class="status-tabs" role="tablist" aria-label="Filter items by status">
+        <button type="button" class="status-tab active" role="tab" aria-selected="true" data-status="all">
+          <span>All</span>
+          <span class="tab-count" id="countAll">0</span>
+        </button>
+        <button type="button" class="status-tab tab-lost" role="tab" aria-selected="false" data-status="lost">
+          <span class="dot dot-lost"></span>
+          <span>Lost</span>
+          <span class="tab-count" id="countLost">0</span>
+        </button>
+        <button type="button" class="status-tab tab-found" role="tab" aria-selected="false" data-status="found">
+          <span class="dot dot-found"></span>
+          <span>Found</span>
+          <span class="tab-count" id="countFound">0</span>
+        </button>
+        <button type="button" class="status-tab tab-returned" role="tab" aria-selected="false" data-status="returned">
+          <span class="dot dot-returned"></span>
+          <span>Returned</span>
+          <span class="tab-count" id="countReturned">0</span>
+        </button>
+      </div>
+
+      <div class="toolbar-controls">
+        <select id="locationFilter" class="select-input" aria-label="Filter by campus location">
+          <option value="all">All locations</option>
+        </select>
+
+        <select id="dateFilter" class="select-input" aria-label="Filter by date range">
+          <option value="all">Any time</option>
+          <option value="1">Last 24 hours</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+
+        <select id="sortFilter" class="select-input" aria-label="Sort items">
+          <option value="newest">Newest reported</option>
+          <option value="event_newest">Most recently lost/found</option>
+          <option value="oldest">Oldest reported</option>
+          <option value="title_asc">Title A–Z</option>
+        </select>
+
+        <label class="toggle-chip" for="hasPhotoFilter">
+          <input type="checkbox" id="hasPhotoFilter" />
+          <span class="toggle-chip-ui">
+            <span data-icon="image"></span>
+            <span>Has photo</span>
+          </span>
+        </label>
+
+        <div class="view-toggle" role="group" aria-label="Switch layout view">
+          <button type="button" class="view-btn active" id="gridViewBtn" aria-label="Grid view" title="Grid view">
+            <span data-icon="grid"></span>
+          </button>
+          <button type="button" class="view-btn" id="listViewBtn" aria-label="List view" title="List view">
+            <span data-icon="list"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="category-row" id="categoryBar" role="group" aria-label="Filter by category">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Active Filter Summary -->
+    <div class="results-meta" id="resultsMeta">
+      <div class="results-count" id="resultsCountText">Showing 0 items</div>
+      <div class="active-filters" id="activeFilters"></div>
+    </div>
+
+    <!-- Items Grid / List -->
+    <div id="itemsContainer" class="items-grid" aria-live="polite">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon" data-icon="searchX"></div>
+      <h2 class="empty-title">No matching items found</h2>
+      <p class="empty-text" id="emptyStateText">
+        Try adjusting your search keywords or clearing some filters.
+      </p>
+      <div class="empty-actions">
+        <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Clear all filters</button>
+        <button type="button" class="btn btn-lost" id="emptyReportLostBtn">Report Lost Item</button>
+        <button type="button" class="btn btn-found" id="emptyReportFoundBtn">Report Found Item</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>CampusFind</strong> — Community Campus Lost &amp; Found.
+        <span class="footer-note">Photos and reports are saved locally in your browser (IndexedDB) for instant offline access.</span>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="link-btn" id="footerExportBtn">Export Backup</button>
+        <button type="button" class="link-btn" id="footerImportBtn">Import Backup</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Quick Report Bar -->
+  <div class="mobile-fab-bar" aria-label="Quick report actions">
+    <button type="button" class="btn btn-lost" id="mobileReportLostBtn">
+      <span data-icon="camera"></span>
+      <span>Report Lost</span>
+    </button>
+    <button type="button" class="btn btn-found" id="mobileReportFoundBtn">
+      <span data-icon="plusCircle"></span>
+      <span>Report Found</span>
+    </button>
+  </div>
+
+  <!-- Report / Edit Item Modal -->
+  <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="reportModalTitle">Report a Lost Item</h2>
+          <p class="modal-subtitle" id="reportModalSubtitle">Upload clear photos and details so others can help identify it quickly.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeReportModalBtn" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+
+      <form id="reportForm" class="modal-body" novalidate>
+        <input type="hidden" id="editItemId" value="" />
+
+        <!-- Report Type Switcher -->
+        <div class="type-switcher" role="radiogroup" aria-label="Report type">
+          <label class="type-option type-lost-opt">
+            <input type="radio" name="itemType" value="lost" checked />
+            <span class="type-card">
+              <span class="type-icon" data-icon="alertCircle"></span>
+              <span>
+                <strong>Lost Item</strong>
+                <small>I misplaced something on campus</small>
+              </span>
+            </span>
+          </label>
+          <label class="type-option type-found-opt">
+            <input type="radio" name="itemType" value="found" />
+            <span class="type-card">
+              <span class="type-icon" data-icon="checkCircle"></span>
+              <span>
+                <strong>Found Item</strong>
+                <small>I picked up or located an item</small>
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Photo Upload Dropzone -->
+        <div class="form-group">
+          <label class="form-label" for="photoInput">
+            Photos <span class="label-optional">(Up to 3 images — drag &amp; drop or click)</span>
+          </label>
+          <div class="dropzone" id="photoDropzone" tabindex="0" role="button" aria-label="Upload photos">
+            <input type="file" id="photoInput" accept="image/*" multiple class="sr-only" />
+            <div class="dropzone-content">
+              <div class="dropzone-icon" data-icon="uploadCloud"></div>
+              <div class="dropzone-title">Drop photos here, or <span class="text-accent">browse files</span></div>
+              <div class="dropzone-hint">JPG, PNG, or WebP · Automatically compressed for fast storage</div>
+            </div>
+          </div>
+          <div class="photo-preview-grid" id="photoPreviewGrid"></div>
+          <div class="field-error hidden" id="photoError"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label class="form-label" for="itemTitle">Item Name <span class="req">*</span></label>
+            <input
+              type="text"
+              id="itemTitle"
+              class="text-input"
+              placeholder="e.g., Navy Blue Hydro Flask, Sony WH-1000XM4 Headphones"
+              maxlength="90"
+              required
+            />
+            <div class="field-error hidden" id="titleError"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="itemCategory">Category <span class="req">*</span></label>
+            <select id="itemCategory" class="text-input" required></select>
+            <div class="field-error hidden" id="categoryError"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="itemColor">Primary Color <span class="label-optional">(optional)</span></label>
+            <input type="text" id="itemColor" class="text-input" placeholder="e.g., Matte Black, Silver, Navy" maxlength="40" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="itemLocation" id="locationLabel">Last Seen Campus Location <span class="req">*</span></label>
+            <select id="itemLocation" class="text-input" required></select>
+            <div class="field-error hidden" id="locationError"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="itemSpot">Specific Room / Spot <span class="label-optional">(optional)</span></label>
+            <input type="text" id="itemSpot" class="text-input" placeholder="e.g., 2nd floor study booth near window" maxlength="90" />
+          </div>
+
+          <div class="form-group hidden" id="customLocationGroup">
+            <label class="form-label" for="customLocationInput">Custom Location Name <span class="req">*</span></label>
+            <input type="text" id="customLocationInput" class="text-input" placeholder="Enter building or area name" maxlength="70" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="itemDate" id="dateLabel">Date Lost <span class="req">*</span></label>
+            <input type="date" id="itemDate" class="text-input" required />
+            <div class="field-error hidden" id="dateError"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="itemTime">Approx. Time <span class="label-optional">(optional)</span></label>
+            <input type="time" id="itemTime" class="text-input" />
+          </div>
+
+          <!-- Found-only field: where item is kept -->
+          <div class="form-group span-2 hidden" id="handoffGroup">
+            <label class="form-label" for="itemHandoff">Where is the item currently stored?</label>
+            <select id="itemHandoff" class="text-input">
+              <option value="Keeping it safe with me">Keeping it safe with me</option>
+              <option value="Main Library Front Desk">Main Library Front Desk</option>
+              <option value="Student Union Lost & Found Desk">Student Union Lost &amp; Found Desk</option>
+              <option value="Campus Security Office">Campus Security Office</option>
+              <option value="Gymnasium Reception">Gymnasium Reception</option>
+              <option value="Building Front Office">Building Front Office</option>
+            </select>
+          </div>
+
+          <!-- Lost-only field: optional reward -->
+          <div class="form-group span-2" id="rewardGroup">
+            <label class="form-label" for="itemReward">Reward Offered <span class="label-optional">(optional)</span></label>
+            <input type="text" id="itemReward" class="text-input" placeholder="e.g., Coffee on me! or $20 reward" maxlength="60" />
+          </div>
+
+          <div class="form-group span-2">
+            <label class="form-label" for="itemDescription">Description <span class="req">*</span></label>
+            <textarea
+              id="itemDescription"
+              class="text-input textarea"
+              rows="3"
+              placeholder="Include brand, condition, stickers, keychains, or anything that helps recognize this item..."
+              maxlength="800"
+              required
+            ></textarea>
+            <div class="helper-row">
+              <span class="helper-tip" id="descriptionTip">Be descriptive — clear details power automatic matching.</span>
+              <span class="char-count" id="descCharCount">0 / 800</span>
+            </div>
+            <div class="field-error hidden" id="descriptionError"></div>
+          </div>
+
+          <div class="form-group span-2">
+            <label class="form-label" for="itemMarks">Distinguishing Marks / Verification Note <span class="label-optional">(optional)</span></label>
+            <input
+              type="text"
+              id="itemMarks"
+              class="text-input"
+              placeholder="e.g., Small dent near bottom, initials 'M.L.' inside tag"
+              maxlength="140"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contactName">Your Name <span class="req">*</span></label>
+            <input type="text" id="contactName" class="text-input" placeholder="e.g., Jordan Patel" maxlength="60" required />
+            <div class="field-error hidden" id="nameError"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contactInfo">Email or Phone <span class="req">*</span></label>
+            <input type="text" id="contactInfo" class="text-input" placeholder="e.g., jordan.p@campus.edu" maxlength="80" required />
+            <div class="field-error hidden" id="contactError"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelReportBtn">Cancel</button>
+          <button type="submit" class="btn btn-lost" id="submitReportBtn">
+            <span data-icon="send"></span>
+            <span id="submitReportLabel">Submit Lost Report</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal modal-xl">
+      <div class="modal-header detail-header">
+        <div class="detail-badges" id="detailBadges"></div>
+        <button type="button" class="icon-btn" id="closeDetailModalBtn" aria-label="Close item details">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body detail-body" id="detailBody">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Data & Backup Modal -->
+  <div class="modal-backdrop hidden" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="dataModalTitle">Data &amp; Backup</h2>
+          <p class="modal-subtitle">Export, import, or reset local campus records.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeDataModalBtn" aria-label="Close data menu">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body data-modal-body">
+        <div class="storage-summary" id="storageSummary">
+          Loading storage info...
+        </div>
+
+        <button type="button" class="data-action-btn" id="exportDataBtn">
+          <span class="data-action-icon" data-icon="download"></span>
+          <span>
+            <strong>Export Records (JSON)</strong>
+            <small>Download all items and uploaded photos as a backup file</small>
+          </span>
+        </button>
+
+        <button type="button" class="data-action-btn" id="importDataBtn">
+          <span class="data-action-icon" data-icon="upload"></span>
+          <span>
+            <strong>Import Backup (JSON)</strong>
+            <small>Merge or restore records from an exported file</small>
+          </span>
+        </button>
+        <input type="file" id="importFileInput" accept="application/json,.json" class="sr-only" />
+
+        <div class="divider"></div>
+
+        <button type="button" class="data-action-btn danger" id="resetDemoBtn">
+          <span class="data-action-icon" data-icon="refreshCw"></span>
+          <span>
+            <strong>Restore Demo Items</strong>
+            <small>Reset the directory back to sample campus reports</small>
+          </span>
+        </button>
+
+        <div class="inline-confirm hidden" id="resetConfirmBox">
+          <p>Replace all current records with the default campus sample items?</p>
+          <div class="inline-confirm-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="cancelResetBtn">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmResetBtn">Yes, restore demo data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Close image preview">
+      <span data-icon="x"></span>
+    </button>
+    <button type="button" class="lightbox-nav prev hidden" id="lightboxPrevBtn" aria-label="Previous image">
+      <span data-icon="chevronLeft"></span>
+    </button>
+    <img id="lightboxImg" src="" alt="Full size item photo" />
+    <button type="button" class="lightbox-nav next hidden" id="lightboxNextBtn" aria-label="Next image">
+      <span data-icon="chevronRight"></span>
+    </button>
+    <div class="lightbox-counter hidden" id="lightboxCounter"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="icons.js"></script>
+  <script src="seed-data.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
